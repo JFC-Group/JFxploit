@@ -52,10 +52,11 @@ under certain conditions; run `jfxploit conditions' for details.[/dim]
 
 EXPLOIT_DESCRIPTIONS = {
     "f01": "[green]Pre-Auth[/green]  Mesh Debug RequestMethod header injection",
+    "f07": "[green]Pre-Auth[/green]  Mesh Login credential-field injection (no session)",
     "f02": "[yellow]Post-Auth[/yellow] Mesh Login Threshold_Val injection (main exploit)",
     "f04": "[yellow]Post-Auth[/yellow] GPON VLAN ID injection (needs session)",
-    "f05": "[yellow]Post-Auth[/yellow] jsonApi speedTest server param injection",
-    "f06": "[yellow]Post-Auth[/yellow] jsonApi webDownloadTime website param injection",
+    "f05": "[red]Unreachable[/red] jsonApi speedTest server param injection (.html denied by lighttpd)",
+    "f06": "[red]Unreachable[/red] jsonApi webDownloadTime website param injection (.html denied by lighttpd)",
 }
 
 ACTION_DESCRIPTIONS = {
