@@ -105,12 +105,17 @@ List all available post-exploitation actions.
 | ID | Auth | Vector |
 | ----- | ------------ | -------- |
 | f01 | Pre-Auth | `RequestMethod` header injection in Mesh API debug logger |
+| f07 | Pre-Auth | `Admin_Name` / `Admin_Password` field injection in Mesh API login handler |
 | f02 | Post-Auth | `Threshold_Val` field injection in Mesh API login handler |
 | f04 | Post-Auth | `gpon.vlanID` shell injection in GPON/WAN configuration |
-| f05 | Post-Auth | `server` parameter injection in `jsonApi` speed test handler |
-| f06 | Post-Auth | `website` parameter injection in `jsonApi` web download handler |
+| f05 | Unreachable | `server` parameter injection in `jsonApi` speed test handler |
+| f06 | Unreachable | `website` parameter injection in `jsonApi` web download handler |
 
 When `--exploit auto` is used (the default), exploits are tried in the order above — pre-auth first, then post-auth — and the first successful one is used.
+
+`f01` and `f07` hit the **same** sink: `mesh.dprintf()` in `easyMeshDebug.lua`, which concatenates its argument straight into `os.execute()` and is always live because `mesh.debug` is hardcoded to `1`. `f01` reaches it through the `RequestMethod` header; `f07` reaches it through the `Admin_Name` / `Admin_Password` body fields, which are logged verbatim *before* the password is checked, so the injection fires with no valid credentials. `f07` is the more reliable of the two when an upstream proxy normalizes the request-method header.
+
+`f05` and `f06` are **unreachable over HTTP** on firmware `JCO4032_R2.59`: `lighttpd.conf` denies the `.html` extension (`url.access-deny = ( "~", ".inc", ".html", ".lua" )`), returning `403` before CGILua runs — pre-auth and post-auth alike. The underlying Lua sinks are real but have no HTTP entry point on this build (confirmed black-box against a live unit: bare path, 15 path/case/encoding-evasion variants, `PATH_INFO` behind an allowed `.cgi`, `../` traversal and `%2f` all `403`). They ship disabled, retained in case a firmware build omits the deny rule.
 
 ### Disabling an exploit
 
